@@ -1,0 +1,457 @@
+# TraceVerity 30-Day Build Roadmap
+
+## Project Goal
+
+Build TraceVerity as a production-quality AI research platform that accepts a natural-language research request, plans the research, searches web and academic sources, extracts evidence, verifies citations, generates an editable report, streams progress in a web UI, and exports a polished PDF.
+
+## MVP Rule
+
+For the first month, keep the system sequential and reliable. Do not introduce LangGraph, pgvector semantic retrieval, multi-agent behavior, browser automation, or team collaboration until the basic pipeline works end to end.
+
+The MVP is done when a user can:
+
+- Enter a research topic.
+- See a structured research plan.
+- Watch live research progress.
+- Receive a cited report.
+- Inspect sources and citation evidence.
+- Edit the report.
+- Export a PDF.
+- Run the project locally with Docker Compose.
+
+## Month Structure
+
+### Week 1: Backend Foundation and First End-to-End Research Run
+
+Goal: Build the backend skeleton and prove that a topic can become a basic cited report.
+
+#### Day 1: Repository and Architecture Setup
+
+- Create the monorepo structure:
+  - `frontend/`
+  - `backend/`
+  - `worker/`
+  - `docs/`
+  - `docker/`
+  - `scripts/`
+  - `.github/workflows/`
+- Add root `README.md`, `.env.example`, `.gitignore`, and MIT license.
+- Add Docker Compose services for PostgreSQL, Redis, backend, worker, and frontend.
+- Write the first architecture diagram in `docs/architecture.md`.
+
+Deliverable: Project boots with placeholder frontend, backend health check, PostgreSQL, and Redis.
+
+#### Day 2: FastAPI Backend Skeleton
+
+- Set up FastAPI with Python 3.12.
+- Add Pydantic settings and environment loading.
+- Add SQLAlchemy and Alembic.
+- Add base API routes:
+  - `GET /health`
+  - `POST /research-runs`
+  - `GET /research-runs/{id}`
+  - `GET /research-runs/{id}/events`
+- Add project and research run models.
+
+Deliverable: API can create and fetch a research run.
+
+#### Day 3: Database Schema v1
+
+- Implement the first migrations for:
+  - `users`
+  - `projects`
+  - `research_runs`
+  - `research_plans`
+  - `search_queries`
+  - `sources`
+  - `source_chunks`
+  - `evidence`
+  - `report_sections`
+  - `citations`
+  - `verification_results`
+  - `exports`
+- Add repository/service layers for common CRUD operations.
+- Add seed script for local development.
+
+Deliverable: Database schema supports the full MVP workflow.
+
+#### Day 4: Planner Service
+
+- Integrate the OpenAI Responses API.
+- Build a planner service that turns a user topic into:
+  - Research objective
+  - Key questions
+  - Search strategy
+  - Expected report outline
+  - Evaluation criteria
+- Store the plan in `research_plans`.
+- Add tests for planner output shape.
+
+Deliverable: A research topic becomes a structured plan.
+
+#### Day 5: Search Service
+
+- Build a search abstraction with a provider interface.
+- Start with one web search provider.
+- Generate search queries from the research plan.
+- Store search queries and source metadata.
+- Deduplicate sources by canonical URL.
+
+Deliverable: A research plan produces stored candidate sources.
+
+#### Day 6: Basic Report Writer
+
+- Fetch page titles/snippets or lightweight page text.
+- Generate a simple section-by-section report from stored sources.
+- Store `report_sections` and initial `citations`.
+- Return the report through the API.
+
+Deliverable: First end-to-end flow from topic to rough cited report.
+
+#### Day 7: Week 1 Stabilization
+
+- Add unit tests for API, database, planner, and search.
+- Improve error handling and logging.
+- Update README with local setup instructions.
+- Record known limitations.
+
+Deliverable: Backend MVP skeleton is stable and documented.
+
+### Week 2: Parsing, Evidence, and Citation Verification
+
+Goal: Make the research output evidence-grounded instead of just summarized.
+
+#### Day 8: HTML Fetching and Parsing
+
+- Add URL fetcher with timeouts, retries, user agent, and content-type handling.
+- Parse web pages with BeautifulSoup or Trafilatura.
+- Store cleaned text and source metadata.
+- Add failure states for blocked, unsupported, or empty sources.
+
+Deliverable: Web sources are downloaded and parsed into usable text.
+
+#### Day 9: PDF Fetching and Parsing
+
+- Add PDF detection and download support.
+- Parse PDFs with PyMuPDF.
+- Store page-level chunks with page numbers.
+- Capture PDF metadata when available.
+
+Deliverable: PDF sources are parsed into traceable chunks.
+
+#### Day 10: Chunking System
+
+- Build a chunking module for HTML and PDF text.
+- Store chunks with:
+  - Source ID
+  - Chunk index
+  - Page number when available
+  - Text
+  - Character offsets when available
+- Add tests for chunk boundaries and metadata preservation.
+
+Deliverable: Every source becomes traceable source chunks.
+
+#### Day 11: Evidence Extraction
+
+- Build an evidence extractor that produces structured evidence records:
+  - Claim
+  - Supporting quote or paraphrased evidence
+  - Source chunk ID
+  - Relevance score
+  - Confidence
+  - Tags or key question mapping
+- Store evidence in the database.
+- Add tests for evidence schema validation.
+
+Deliverable: The system extracts evidence, not just summaries.
+
+#### Day 12: Report Writer v2
+
+- Rewrite report generation to use evidence records.
+- Generate sections from the planned outline.
+- Attach citations to specific evidence records.
+- Make unsupported claims visible or remove them.
+
+Deliverable: Report generation is grounded in stored evidence.
+
+#### Day 13: Citation Verifier
+
+- Build citation verification as an independent service.
+- For each citation, verify:
+  - The cited source exists.
+  - The cited chunk supports the claim.
+  - The source URL or PDF page is traceable.
+  - The citation is not hallucinated.
+- Store pass/fail/warning results in `verification_results`.
+
+Deliverable: Every citation receives a verification status.
+
+#### Day 14: Week 2 Stabilization
+
+- Add integration tests for fetch, parse, evidence, report, and verification.
+- Add a small fixture set of HTML and PDF documents.
+- Add backend API docs.
+- Update architecture docs with the evidence pipeline.
+
+Deliverable: Evidence-backed research pipeline works from topic to verified report.
+
+### Week 3: Frontend, Live Progress, Editor, and Source Review
+
+Goal: Turn the backend pipeline into a usable research product.
+
+#### Day 15: Next.js App Setup
+
+- Set up Next.js App Router with TypeScript and Tailwind CSS.
+- Create core routes:
+  - Dashboard
+  - Project page
+  - New research page
+  - Research run page
+- Add API client and shared types.
+
+Deliverable: Frontend shell can connect to the backend.
+
+#### Day 16: Dashboard and New Research Flow
+
+- Build the project sidebar.
+- Build the new research form.
+- Add create-run flow.
+- Navigate users to the research run page after submission.
+
+Deliverable: User can start a research run from the UI.
+
+#### Day 17: Server-Sent Events Progress Timeline
+
+- Implement backend progress events.
+- Stream events from worker/backend to the frontend.
+- Add live timeline states:
+  - Planning
+  - Searching
+  - Fetching
+  - Parsing
+  - Extracting evidence
+  - Writing report
+  - Verifying citations
+  - Complete
+  - Failed
+
+Deliverable: User sees live research progress.
+
+#### Day 18: Report Viewer and TipTap Editor
+
+- Add TipTap editor.
+- Render generated report sections as editable content.
+- Save edits back to the backend.
+- Preserve citation anchors during editing.
+
+Deliverable: User can edit the generated report.
+
+#### Day 19: Sources Panel
+
+- Build a source viewer panel.
+- Show source metadata, parsed chunks, and extracted evidence.
+- Let the user jump from a citation to its source evidence.
+
+Deliverable: User can inspect where claims came from.
+
+#### Day 20: Citation Hover Cards
+
+- Add citation badges in the report.
+- Add hover cards with:
+  - Source title
+  - URL or PDF page
+  - Supporting evidence
+  - Verification status
+- Visually distinguish verified, warning, and failed citations.
+
+Deliverable: Citations are clickable, inspectable, and trust-oriented.
+
+#### Day 21: Week 3 Stabilization
+
+- Add frontend loading, empty, failed, and completed states.
+- Add basic component tests.
+- Polish responsive layout.
+- Add screenshots for README.
+
+Deliverable: TraceVerity feels like a coherent research application.
+
+### Week 4: Auth, Export, Testing, Deployment, and Demo
+
+Goal: Make the MVP presentable, deployable, tested, and documented.
+
+#### Day 22: Authentication
+
+- Add simple authentication.
+- Use a pragmatic choice for month one:
+  - Clerk, Auth.js, or a minimal email/password system.
+- Connect users to projects and research runs.
+- Protect project and run routes.
+
+Deliverable: Users have private research workspaces.
+
+#### Day 23: PDF Export
+
+- Add export endpoint.
+- Convert report content into polished PDF.
+- Include:
+  - Title
+  - Research plan summary
+  - Report sections
+  - Citations
+  - Source list
+  - Verification summary
+- Store export metadata in `exports`.
+
+Deliverable: User can download a professional PDF report.
+
+#### Day 24: Worker and Queue Hardening
+
+- Move long-running research steps fully into Redis + Celery or Dramatiq.
+- Add retry policies for fetch and AI calls.
+- Add idempotency for research runs.
+- Add cancellation or failure recovery if time allows.
+
+Deliverable: Long-running research jobs are reliable enough for demos.
+
+#### Day 25: Test Coverage
+
+- Add backend unit and integration tests.
+- Add frontend smoke tests.
+- Add worker pipeline tests using fixtures.
+- Add citation verifier tests with passing and failing examples.
+
+Deliverable: Core behavior is covered by automated tests.
+
+#### Day 26: CI/CD
+
+- Add GitHub Actions for:
+  - Backend lint/type/test
+  - Frontend lint/type/build
+  - Docker build check
+- Add environment variable documentation.
+- Add deployment notes.
+
+Deliverable: Pull requests and main branch runs are automatically checked.
+
+#### Day 27: Deployment
+
+- Deploy frontend to Vercel.
+- Deploy backend and worker to Railway, Render, or Fly.io.
+- Provision PostgreSQL and Redis.
+- Configure production environment variables.
+- Verify CORS, auth callbacks, and API connectivity.
+
+Deliverable: Public demo deployment is live.
+
+#### Day 28: Documentation
+
+- Finish README with:
+  - Product description
+  - Architecture diagram
+  - Local setup
+  - Environment variables
+  - API documentation
+  - Testing instructions
+  - Deployment instructions
+  - Screenshots
+- Add `docs/technical-decisions.md`.
+- Add `docs/known-limitations.md`.
+
+Deliverable: Repository looks professional and easy to evaluate.
+
+#### Day 29: Demo Script and Demo Video
+
+- Pick 2 or 3 strong research prompts.
+- Run them end to end.
+- Fix demo-breaking issues.
+- Record a short demo video or GIF showing:
+  - New research request
+  - Live progress
+  - Report output
+  - Citation hover card
+  - Source panel
+  - PDF export
+
+Deliverable: TraceVerity has a clear product demo.
+
+#### Day 30: Final Polish and Release Candidate
+
+- Run full local setup from scratch.
+- Run full test suite.
+- Verify deployment.
+- Review README and screenshots.
+- Tag the MVP release.
+- Write a short launch note summarizing what works and what comes next.
+
+Deliverable: TraceVerity MVP is complete and ready to share.
+
+## Daily Execution Rhythm
+
+Each day, follow this loop:
+
+1. Define the day’s acceptance criteria.
+2. Build the smallest working version.
+3. Add tests for the behavior that can break.
+4. Run the feature end to end.
+5. Update docs or README immediately.
+6. Write down blockers and defer non-MVP ideas.
+
+## Priority Order
+
+If time gets tight, protect these features first:
+
+1. Topic to plan.
+2. Plan to search queries.
+3. Search to parsed sources.
+4. Parsed sources to evidence.
+5. Evidence to cited report.
+6. Citation verification.
+7. Report editor.
+8. PDF export.
+9. Deployment.
+
+Cut or defer these before cutting verification:
+
+- LangGraph orchestration.
+- pgvector semantic retrieval.
+- Multi-agent mode.
+- Browser automation.
+- Team collaboration.
+- Kubernetes.
+- Local model support.
+
+## Recommended MVP Constraints
+
+- Support one authenticated user flow first.
+- Support one search provider first.
+- Support English-language sources first.
+- Support HTML and PDF only.
+- Keep reports to 4 to 6 sections.
+- Limit source count per run during MVP, for example 8 to 12 sources.
+- Limit citation verification to claim-source support checks, not broad factual truth adjudication.
+- Make failures visible instead of hiding them.
+
+## Final Definition of Done
+
+TraceVerity is complete for the one-month MVP when:
+
+- Local Docker Compose setup works.
+- A user can create a project.
+- A user can start a research run.
+- The system generates a structured research plan.
+- The system searches and stores source metadata.
+- The system parses HTML and PDF sources.
+- The system extracts structured evidence.
+- The system generates a report from evidence.
+- Every citation links to a source or chunk.
+- Every citation has a verification result.
+- The frontend shows live progress.
+- The report is editable.
+- The source panel is inspectable.
+- The PDF export works.
+- Tests cover the core pipeline.
+- CI passes.
+- Deployment is live.
+- README, screenshots, and demo video are complete.
+

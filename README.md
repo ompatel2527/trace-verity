@@ -1,0 +1,65 @@
+# TraceVerity
+
+TraceVerity is an AI research platform for structured, evidence-grounded research. The MVP will accept a natural-language research request, create a research plan, search and parse sources, extract evidence, verify citations, generate an editable report, and export a polished PDF.
+
+## Current Status
+
+Day 1 scaffold is in place:
+
+- Monorepo layout for frontend, backend, worker, docs, docker, scripts, and CI.
+- Minimal FastAPI backend with a health endpoint.
+- Minimal Next.js frontend landing screen.
+- Worker placeholder ready for queue integration.
+- Docker Compose wiring for PostgreSQL, Redis, backend, worker, and frontend.
+- Initial architecture documentation.
+
+## Repository Layout
+
+```text
+traceverity/
+├── frontend/
+├── backend/
+├── worker/
+├── docs/
+├── docker/
+├── scripts/
+├── .github/workflows/
+├── docker-compose.yml
+├── .env.example
+└── README.md
+```
+
+## Local Development
+
+Copy the environment template:
+
+```bash
+cp .env.example .env
+```
+
+Start the local stack:
+
+```bash
+docker compose up --build
+```
+
+Services:
+
+- Frontend: `http://localhost:3000`
+- Backend: `http://localhost:8000`
+- Backend health check: `http://localhost:8000/health`
+- PostgreSQL: `localhost:5432`
+- Redis: `localhost:6379`
+
+## Roadmap
+
+The one-month build plan is in [docs/TRACEVERITY_30_DAY_ROADMAP.md](docs/TRACEVERITY_30_DAY_ROADMAP.md).
+
+## Architecture
+
+The initial system design is documented in [docs/architecture.md](docs/architecture.md).
+
+## License
+
+MIT
+
