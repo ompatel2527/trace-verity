@@ -42,7 +42,32 @@ flowchart TD
 - `postgres`: Primary relational database.
 - `redis`: Queue and progress-event transport.
 
+## Day 2 Backend Slice
+
+The backend now has the first real API boundary:
+
+- `POST /research-runs`
+- `GET /research-runs/{research_run_id}`
+- `GET /research-runs/{research_run_id}/events`
+- `POST /research-runs/{research_run_id}/plan`
+- `POST /research-runs/{research_run_id}/search`
+- `POST /research-runs/{research_run_id}/report`
+- `GET /research-runs/{research_run_id}/report`
+
+The scaffold includes SQLAlchemy models for the full MVP table set, Pydantic request/response schemas, repository helpers, service layers, and Alembic configuration. Tables are auto-created at startup during the scaffold phase for local convenience; Alembic migrations are available for reproducible database setup.
+
+## Week-One Pipeline
+
+The week-one backend pipeline is intentionally sequential:
+
+1. Create a research run.
+2. Generate or fallback-create a research plan.
+3. Generate search queries and metadata-only candidate sources.
+4. Build a basic report from stored source metadata.
+5. Attach metadata-only citations.
+
+Week two replaces metadata-only report grounding with HTML/PDF parsing, chunking, evidence extraction, and real citation verification.
+
 ## MVP Boundary
 
 The first-month MVP should keep orchestration sequential and auditable. LangGraph, pgvector, multi-agent mode, browser automation, and team collaboration are future enhancements after the basic evidence pipeline is reliable.
-

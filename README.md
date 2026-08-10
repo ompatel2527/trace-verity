@@ -51,6 +51,44 @@ Services:
 - PostgreSQL: `localhost:5432`
 - Redis: `localhost:6379`
 
+## Day 2 API
+
+Create a research run:
+
+```bash
+curl -X POST http://localhost:8000/research-runs \
+  -H "Content-Type: application/json" \
+  -d '{"topic":"How should AI research systems verify citations?","project_name":"TraceVerity Research"}'
+```
+
+Fetch a research run:
+
+```bash
+curl http://localhost:8000/research-runs/<research_run_id>
+```
+
+Stream starter progress events:
+
+```bash
+curl -N http://localhost:8000/research-runs/<research_run_id>/events
+```
+
+More endpoint details are in [docs/api.md](docs/api.md).
+
+Run the week-one backend checks:
+
+```bash
+docker compose build backend
+docker compose run --rm --no-deps backend ruff check app tests
+docker compose run --rm --no-deps backend pytest -q
+```
+
+Seed a demo run after the database is up:
+
+```bash
+docker compose exec backend python -m app.seed
+```
+
 ## Roadmap
 
 The one-month build plan is in [docs/TRACEVERITY_30_DAY_ROADMAP.md](docs/TRACEVERITY_30_DAY_ROADMAP.md).
@@ -62,4 +100,3 @@ The initial system design is documented in [docs/architecture.md](docs/architect
 ## License
 
 MIT
-

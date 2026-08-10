@@ -57,7 +57,8 @@ Deliverable: API can create and fetch a research run.
 
 #### Day 3: Database Schema v1
 
-- Implement the first migrations for:
+- Status: Complete in code.
+- Implemented the first models and migrations for:
   - `users`
   - `projects`
   - `research_runs`
@@ -70,15 +71,16 @@ Deliverable: API can create and fetch a research run.
   - `citations`
   - `verification_results`
   - `exports`
-- Add repository/service layers for common CRUD operations.
-- Add seed script for local development.
+- Added repository/service layers for common CRUD operations.
+- Added seed script for local development.
 
 Deliverable: Database schema supports the full MVP workflow.
 
 #### Day 4: Planner Service
 
-- Integrate the OpenAI Responses API.
-- Build a planner service that turns a user topic into:
+- Status: Complete in code.
+- Integrated the OpenAI Responses API behind the planner service, with a local fallback when no API key is configured.
+- Built a planner service that turns a user topic into:
   - Research objective
   - Key questions
   - Search strategy
@@ -91,8 +93,9 @@ Deliverable: A research topic becomes a structured plan.
 
 #### Day 5: Search Service
 
-- Build a search abstraction with a provider interface.
-- Start with one web search provider.
+- Status: Complete in code.
+- Built a search abstraction with a provider interface.
+- Started with a local metadata-only search provider.
 - Generate search queries from the research plan.
 - Store search queries and source metadata.
 - Deduplicate sources by canonical URL.
@@ -101,19 +104,20 @@ Deliverable: A research plan produces stored candidate sources.
 
 #### Day 6: Basic Report Writer
 
-- Fetch page titles/snippets or lightweight page text.
-- Generate a simple section-by-section report from stored sources.
-- Store `report_sections` and initial `citations`.
+- Status: Complete in code.
+- Generate a simple section-by-section report from stored source metadata.
+- Store `report_sections` and initial metadata-only `citations`.
 - Return the report through the API.
 
 Deliverable: First end-to-end flow from topic to rough cited report.
 
 #### Day 7: Week 1 Stabilization
 
-- Add unit tests for API, database, planner, and search.
-- Improve error handling and logging.
-- Update README with local setup instructions.
-- Record known limitations.
+- Status: Complete in code.
+- Added unit tests for database, planner, search, report writing, and URL canonicalization.
+- Improved API error handling for missing projects and missing plans.
+- Updated README and API/architecture documentation.
+- Recorded the metadata-only limitation for Week 1.
 
 Deliverable: Backend MVP skeleton is stable and documented.
 
@@ -454,4 +458,3 @@ TraceVerity is complete for the one-month MVP when:
 - CI passes.
 - Deployment is live.
 - README, screenshots, and demo video are complete.
-

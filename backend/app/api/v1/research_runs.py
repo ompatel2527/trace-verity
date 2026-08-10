@@ -1,0 +1,112 @@
+import asyncio
+import json
+from collections.abc import AsyncIterator
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
+from sqlalchemy.orm import Session
+
+from app.db.session import get_db
+from app.schemas.report import ReportRead
+from app.schemas.research_plan import ResearchPlanRead
+from app.schemas.research_run import ResearchRunCreate, ResearchRunRead
+from app.schemas.search import SearchRunRead
+from app.services.planner import PlannerService
+from app.services.report_writer import ReportWriterService
+from app.services.research_runs import ProjectNotFoundError, ResearchRunService
+from app.services.search import SearchService
+
+router = APIRouter(prefix="/research-runs", tags=["research-runs"])
+DbSession = Annotated[Session, Depends(get_db)]
+
+
+@router.post("", response_model=ResearchRunRead, status_code=status.HTTP_201_CREATED)
+def create_research_run(payload: ResearchRunCreate, db: DbSession) -> ResearchRunRead:
+    service = ResearchRunService(db)
+    try:
+        return service.create(payload)
+    except ProjectNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+
+
+@router.get("/{research_run_id}", response_model=ResearchRunRead)
+def get_research_run(research_run_id: str, db: DbSession) -> ResearchRunRead:
+    service = ResearchRunService(db)
+    research_run = service.get(research_run_id)
+    if research_run is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Research run not found",
+        )
+    return research_run
+
+
+@router.post("/{research_run_id}/plan", response_model=ResearchPlanRead)
+def plan_research_run(research_run_id: str, db: DbSession) -> ResearchPlanRead:
+    research_run = _get_existing_run(research_run_id, db)
+    return PlannerService(db).create_or_replace_plan(research_run)
+
+
+@router.post("/{research_run_id}/search", response_model=SearchRunRead)
+def search_research_run(research_run_id: str, db: DbSession) -> SearchRunRead:
+    research_run = _get_existing_run(research_run_id, db)
+    try:
+        queries, sources = SearchService(db).search_for_run(research_run)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    return SearchRunRead(queries=queries, sources=sources)
+
+
+@router.post("/{research_run_id}/report", response_model=ReportRead)
+def build_research_run_report(research_run_id: str, db: DbSession) -> ReportRead:
+    research_run = _get_existing_run(research_run_id, db)
+    sections, citations = ReportWriterService(db).build_basic_report(research_run)
+    return ReportRead(sections=sections, citations=citations)
+
+
+@router.get("/{research_run_id}/report", response_model=ReportRead)
+def get_research_run_report(research_run_id: str, db: DbSession) -> ReportRead:
+    research_run = _get_existing_run(research_run_id, db)
+    sections, citations = ReportWriterService(db).build_basic_report(research_run)
+    return ReportRead(sections=sections, citations=citations)
+
+
+@router.get("/{research_run_id}/events")
+async def stream_research_run_events(
+    research_run_id: str,
+    db: DbSession,
+) -> StreamingResponse:
+    service = ResearchRunService(db)
+    research_run = service.get(research_run_id)
+    if research_run is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Research run not found",
+        )
+
+    async def event_stream() -> AsyncIterator[str]:
+        payload = {
+            "research_run_id": research_run.id,
+            "status": research_run.status,
+            "message": "Research run accepted. Worker progress events will stream here.",
+        }
+        yield f"event: status\ndata: {json.dumps(payload)}\n\n"
+        await asyncio.sleep(0.1)
+        yield "event: heartbeat\ndata: {}\n\n"
+
+    return StreamingResponse(event_stream(), media_type="text/event-stream")
+
+
+def _get_existing_run(research_run_id: str, db: Session):
+    service = ResearchRunService(db)
+    research_run = service.get(research_run_id)
+    if research_run is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Research run not found",
+        )
+    return research_run
