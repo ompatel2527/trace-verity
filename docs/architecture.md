@@ -68,6 +68,19 @@ The week-one backend pipeline is intentionally sequential:
 
 Week two replaces metadata-only report grounding with HTML/PDF parsing, chunking, evidence extraction, and real citation verification.
 
+## Week-Two Evidence Pipeline
+
+The backend now includes the first evidence pipeline:
+
+1. Fetch stored source URLs with timeout and user-agent controls.
+2. Parse HTML with Trafilatura and BeautifulSoup fallback.
+3. Parse PDFs with PyMuPDF and keep page numbers.
+4. Chunk extracted text into `source_chunks` with offsets where available.
+5. Extract structured `evidence` records from chunks.
+6. Rebuild reports with evidence-backed citations.
+
+Citation verification remains a separate Day 13 service. Current Week 2 citation status means "grounded in stored evidence," not independently verified.
+
 ## MVP Boundary
 
 The first-month MVP should keep orchestration sequential and auditable. LangGraph, pgvector, multi-agent mode, browser automation, and team collaboration are future enhancements after the basic evidence pipeline is reliable.

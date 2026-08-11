@@ -89,6 +89,16 @@ Seed a demo run after the database is up:
 docker compose exec backend python -m app.seed
 ```
 
+Week 2 pipeline endpoints:
+
+```bash
+curl -X POST http://localhost:8000/research-runs/<research_run_id>/ingest
+curl -X POST http://localhost:8000/research-runs/<research_run_id>/evidence
+curl -X POST http://localhost:8000/research-runs/<research_run_id>/report
+```
+
+The report endpoint now prefers evidence-backed citations once parsed chunks and evidence exist.
+
 ## Roadmap
 
 The one-month build plan is in [docs/TRACEVERITY_30_DAY_ROADMAP.md](docs/TRACEVERITY_30_DAY_ROADMAP.md).

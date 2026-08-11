@@ -1,4 +1,4 @@
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 ModelT = TypeVar("ModelT")
 
 
-class Repository(Generic[ModelT]):
+class Repository[ModelT]:
     def __init__(self, db: Session, model: type[ModelT]) -> None:
         self.db = db
         self.model = model
@@ -27,4 +27,3 @@ class Repository(Generic[ModelT]):
     def delete(self, instance: ModelT) -> None:
         self.db.delete(instance)
         self.db.flush()
-

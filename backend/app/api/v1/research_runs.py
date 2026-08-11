@@ -8,10 +8,13 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
+from app.schemas.evidence import EvidenceRunRead
 from app.schemas.report import ReportRead
 from app.schemas.research_plan import ResearchPlanRead
 from app.schemas.research_run import ResearchRunCreate, ResearchRunRead
-from app.schemas.search import SearchRunRead
+from app.schemas.search import SearchRunRead, SourceIngestionRead
+from app.services.evidence_extractor import EvidenceExtractorService
+from app.services.ingestion import SourceIngestionService
 from app.services.planner import PlannerService
 from app.services.report_writer import ReportWriterService
 from app.services.research_runs import ProjectNotFoundError, ResearchRunService
@@ -59,6 +62,23 @@ def search_research_run(research_run_id: str, db: DbSession) -> SearchRunRead:
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     return SearchRunRead(queries=queries, sources=sources)
+
+
+@router.post("/{research_run_id}/ingest", response_model=SourceIngestionRead)
+def ingest_research_run_sources(research_run_id: str, db: DbSession) -> SourceIngestionRead:
+    research_run = _get_existing_run(research_run_id, db)
+    sources, chunks = SourceIngestionService(db).ingest_sources_for_run(research_run)
+    return SourceIngestionRead(sources=sources, chunks=chunks)
+
+
+@router.post("/{research_run_id}/evidence", response_model=EvidenceRunRead)
+def extract_research_run_evidence(research_run_id: str, db: DbSession) -> EvidenceRunRead:
+    research_run = _get_existing_run(research_run_id, db)
+    try:
+        evidence = EvidenceExtractorService(db).extract_for_run(research_run)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    return EvidenceRunRead(evidence=evidence)
 
 
 @router.post("/{research_run_id}/report", response_model=ReportRead)

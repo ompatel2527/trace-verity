@@ -32,6 +32,19 @@ class SourceRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class SourceChunkRead(BaseModel):
+    id: str
+    source_id: str
+    chunk_index: int
+    page_number: int | None
+    text: str
+    char_start: int | None
+    char_end: int | None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class SearchRunRead(BaseModel):
     queries: list[SearchQueryRead]
     sources: list[SourceRead]
@@ -43,4 +56,9 @@ class SearchResult(BaseModel):
     snippet: str | None = None
     source_type: str = "web"
     publisher: str | None = None
+
+
+class SourceIngestionRead(BaseModel):
+    sources: list[SourceRead]
+    chunks: list[SourceChunkRead]
 

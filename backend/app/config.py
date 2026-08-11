@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-5"
     search_provider: str = "local"
     max_search_results_per_query: int = 3
+    fetch_timeout_seconds: float = 15.0
+    max_source_chunk_chars: int = 1400
+    source_chunk_overlap_chars: int = 180
+    max_evidence_per_chunk: int = 2
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

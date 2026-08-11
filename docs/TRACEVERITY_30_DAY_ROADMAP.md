@@ -127,38 +127,41 @@ Goal: Make the research output evidence-grounded instead of just summarized.
 
 #### Day 8: HTML Fetching and Parsing
 
-- Add URL fetcher with timeouts, retries, user agent, and content-type handling.
-- Parse web pages with BeautifulSoup or Trafilatura.
-- Store cleaned text and source metadata.
-- Add failure states for blocked, unsupported, or empty sources.
+- Status: Complete in code.
+- Added URL fetcher with timeout, user agent, redirects, and content-type handling.
+- Added HTML parser with Trafilatura and BeautifulSoup fallback.
+- Added source parse statuses for parsed, empty, and failed outcomes.
 
 Deliverable: Web sources are downloaded and parsed into usable text.
 
 #### Day 9: PDF Fetching and Parsing
 
-- Add PDF detection and download support.
-- Parse PDFs with PyMuPDF.
-- Store page-level chunks with page numbers.
-- Capture PDF metadata when available.
+- Status: Complete in code.
+- Added PDF detection by content type and URL suffix.
+- Added PyMuPDF parsing.
+- Store page-numbered chunks.
+- Capture PDF metadata title when available.
 
 Deliverable: PDF sources are parsed into traceable chunks.
 
 #### Day 10: Chunking System
 
-- Build a chunking module for HTML and PDF text.
+- Status: Complete in code.
+- Built a chunking module for HTML and PDF text.
 - Store chunks with:
   - Source ID
   - Chunk index
   - Page number when available
   - Text
   - Character offsets when available
-- Add tests for chunk boundaries and metadata preservation.
+- Added tests for HTML chunks, PDF page numbers, and ingestion persistence.
 
 Deliverable: Every source becomes traceable source chunks.
 
 #### Day 11: Evidence Extraction
 
-- Build an evidence extractor that produces structured evidence records:
+- Status: Complete in code.
+- Built an evidence extractor that produces structured evidence records:
   - Claim
   - Supporting quote or paraphrased evidence
   - Source chunk ID
@@ -166,16 +169,17 @@ Deliverable: Every source becomes traceable source chunks.
   - Confidence
   - Tags or key question mapping
 - Store evidence in the database.
-- Add tests for evidence schema validation.
+- Added tests for chunk-grounded evidence extraction.
 
 Deliverable: The system extracts evidence, not just summaries.
 
 #### Day 12: Report Writer v2
 
-- Rewrite report generation to use evidence records.
+- Status: Complete in code.
+- Rewrote report generation to prefer evidence records when available.
 - Generate sections from the planned outline.
-- Attach citations to specific evidence records.
-- Make unsupported claims visible or remove them.
+- Attach citations to specific evidence records and source chunks.
+- Keep metadata-only report fallback when no parsed evidence exists.
 
 Deliverable: Report generation is grounded in stored evidence.
 

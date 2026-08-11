@@ -5,9 +5,13 @@ description = "FastAPI backend for TraceVerity."
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.16.0",
+    "beautifulsoup4>=4.12.0",
     "fastapi>=0.116.0",
+    "httpx>=0.28.0",
     "openai>=2.0.0",
     "psycopg[binary]>=3.2.0",
+    "pymupdf>=1.24.0",
+    "trafilatura>=2.0.0",
     "uvicorn[standard]>=0.35.0",
     "pydantic-settings>=2.10.0",
     "sqlalchemy>=2.0.0",
@@ -15,7 +19,6 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "httpx>=0.28.0",
     "pytest>=8.4.0",
     "ruff>=0.12.0",
 ]

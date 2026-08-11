@@ -115,3 +115,25 @@ GET /api/v1/research-runs/{research_run_id}/report
 ```
 
 The Day 6 report writer produces draft report sections and metadata-only citations from stored source records. Week 2 replaces these metadata citations with evidence-backed citations from parsed HTML and PDF chunks.
+
+## Ingest And Parse Sources
+
+```http
+POST /research-runs/{research_run_id}/ingest
+POST /api/v1/research-runs/{research_run_id}/ingest
+```
+
+The Day 8-10 ingestion service fetches stored source URLs, detects HTML/PDF content, parses text, and stores traceable `source_chunks`. HTML parsing uses Trafilatura with a BeautifulSoup fallback. PDF parsing uses PyMuPDF and preserves page numbers on chunks.
+
+## Extract Evidence
+
+```http
+POST /research-runs/{research_run_id}/evidence
+POST /api/v1/research-runs/{research_run_id}/evidence
+```
+
+The Day 11 extractor turns parsed chunks into structured evidence records with claim text, source chunk IDs, relevance scores, confidence values, and tags from the research plan.
+
+## Evidence-Grounded Report V2
+
+After evidence exists, `POST /research-runs/{research_run_id}/report` rebuilds report sections with evidence-backed citations. The report writer keeps the metadata-only fallback for early runs that have search results but no parsed evidence yet.
