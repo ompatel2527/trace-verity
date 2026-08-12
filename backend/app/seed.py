@@ -1,5 +1,6 @@
 from app.db.session import SessionLocal, create_db_and_tables
 from app.schemas.research_run import ResearchRunCreate
+from app.services.citation_verifier import CitationVerifierService
 from app.services.evidence_extractor import EvidenceExtractorService
 from app.services.ingestion import SourceIngestionService
 from app.services.planner import PlannerService
@@ -26,6 +27,7 @@ def seed() -> str:
         except ValueError:
             pass
         ReportWriterService(db).build_basic_report(research_run)
+        CitationVerifierService(db).verify_for_run(research_run)
         return research_run.id
     finally:
         db.close()

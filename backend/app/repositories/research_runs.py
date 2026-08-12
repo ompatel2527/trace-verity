@@ -17,7 +17,6 @@ class ResearchRunRepository:
         self.db.flush()
         return research_run
 
-    def list_recent(self, limit: int = 50) -> list[ResearchRun]:
+    def list_recent(self, limit: int = 20) -> list[ResearchRun]:
         statement = select(ResearchRun).order_by(ResearchRun.created_at.desc()).limit(limit)
         return list(self.db.scalars(statement).all())
-

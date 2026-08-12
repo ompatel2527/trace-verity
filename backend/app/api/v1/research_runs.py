@@ -13,6 +13,8 @@ from app.schemas.report import ReportRead
 from app.schemas.research_plan import ResearchPlanRead
 from app.schemas.research_run import ResearchRunCreate, ResearchRunRead
 from app.schemas.search import SearchRunRead, SourceIngestionRead
+from app.schemas.verification import VerificationRunRead
+from app.services.citation_verifier import CitationVerifierService
 from app.services.evidence_extractor import EvidenceExtractorService
 from app.services.ingestion import SourceIngestionService
 from app.services.planner import PlannerService
@@ -22,6 +24,11 @@ from app.services.search import SearchService
 
 router = APIRouter(prefix="/research-runs", tags=["research-runs"])
 DbSession = Annotated[Session, Depends(get_db)]
+
+
+@router.get("", response_model=list[ResearchRunRead])
+def list_research_runs(db: DbSession, limit: int = 20) -> list[ResearchRunRead]:
+    return ResearchRunService(db).list_recent(limit)
 
 
 @router.post("", response_model=ResearchRunRead, status_code=status.HTTP_201_CREATED)
@@ -86,6 +93,13 @@ def build_research_run_report(research_run_id: str, db: DbSession) -> ReportRead
     research_run = _get_existing_run(research_run_id, db)
     sections, citations = ReportWriterService(db).build_basic_report(research_run)
     return ReportRead(sections=sections, citations=citations)
+
+
+@router.post("/{research_run_id}/verify", response_model=VerificationRunRead)
+def verify_research_run_citations(research_run_id: str, db: DbSession) -> VerificationRunRead:
+    research_run = _get_existing_run(research_run_id, db)
+    results = CitationVerifierService(db).verify_for_run(research_run)
+    return VerificationRunRead(results=results)
 
 
 @router.get("/{research_run_id}/report", response_model=ReportRead)

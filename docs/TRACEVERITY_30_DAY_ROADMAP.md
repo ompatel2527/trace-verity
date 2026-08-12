@@ -185,7 +185,8 @@ Deliverable: Report generation is grounded in stored evidence.
 
 #### Day 13: Citation Verifier
 
-- Build citation verification as an independent service.
+- Status: Complete in code.
+- Built citation verification as an independent service.
 - For each citation, verify:
   - The cited source exists.
   - The cited chunk supports the claim.
@@ -197,10 +198,11 @@ Deliverable: Every citation receives a verification status.
 
 #### Day 14: Week 2 Stabilization
 
-- Add integration tests for fetch, parse, evidence, report, and verification.
-- Add a small fixture set of HTML and PDF documents.
-- Add backend API docs.
-- Update architecture docs with the evidence pipeline.
+- Status: Complete in code.
+- Added tests for fetch, parse, evidence, report, and verification.
+- Added test fixtures generated in code for HTML and PDF documents.
+- Added backend API docs.
+- Updated architecture docs with the evidence pipeline.
 
 Deliverable: Evidence-backed research pipeline works from topic to verified report.
 
@@ -210,21 +212,23 @@ Goal: Turn the backend pipeline into a usable research product.
 
 #### Day 15: Next.js App Setup
 
-- Set up Next.js App Router with TypeScript and Tailwind CSS.
-- Create core routes:
+- Status: Complete in code.
+- Continued the Next.js App Router setup with TypeScript and project CSS.
+- Created core routes:
   - Dashboard
   - Project page
   - New research page
   - Research run page
-- Add API client and shared types.
+- Added API client and shared types.
 
 Deliverable: Frontend shell can connect to the backend.
 
 #### Day 16: Dashboard and New Research Flow
 
-- Build the project sidebar.
-- Build the new research form.
-- Add create-run flow.
+- Status: Complete in code.
+- Built the project sidebar.
+- Built the new research form.
+- Added create-run flow.
 - Navigate users to the research run page after submission.
 
 Deliverable: User can start a research run from the UI.

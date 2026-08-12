@@ -81,6 +81,19 @@ The backend now includes the first evidence pipeline:
 
 Citation verification remains a separate Day 13 service. Current Week 2 citation status means "grounded in stored evidence," not independently verified.
 
+## Day 13-16 Product Slice
+
+The Day 13 verifier now records `verification_results` for citations and marks citations as `verified`, `warning`, or `failed` based on stored evidence/source links.
+
+The frontend now has the first real App Router workflow:
+
+- `/` dashboard with recent research runs.
+- `/research/new` new research form.
+- `/runs/[id]` research run detail and report view.
+- `/projects/[id]` project placeholder route.
+
+FastAPI CORS allows local browser calls from the Next.js dev server.
+
 ## MVP Boundary
 
 The first-month MVP should keep orchestration sequential and auditable. LangGraph, pgvector, multi-agent mode, browser automation, and team collaboration are future enhancements after the basic evidence pipeline is reliable.

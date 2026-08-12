@@ -137,3 +137,12 @@ The Day 11 extractor turns parsed chunks into structured evidence records with c
 ## Evidence-Grounded Report V2
 
 After evidence exists, `POST /research-runs/{research_run_id}/report` rebuilds report sections with evidence-backed citations. The report writer keeps the metadata-only fallback for early runs that have search results but no parsed evidence yet.
+
+## Verify Citations
+
+```http
+POST /research-runs/{research_run_id}/verify
+POST /api/v1/research-runs/{research_run_id}/verify
+```
+
+The Day 13 verifier checks that each citation points to stored source evidence and a source chunk. It records a `verification_result` for every citation and updates citation status to `verified`, `warning`, or `failed`.

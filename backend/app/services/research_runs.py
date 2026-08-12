@@ -31,6 +31,10 @@ class ResearchRunService:
     def get(self, research_run_id: str) -> ResearchRun | None:
         return self.repository.get(research_run_id)
 
+    def list_recent(self, limit: int = 20) -> list[ResearchRun]:
+        bounded_limit = min(max(limit, 1), 100)
+        return self.repository.list_recent(bounded_limit)
+
     def _resolve_project(self, payload: ResearchRunCreate) -> Project:
         if payload.project_id is not None:
             project = self.db.get(Project, payload.project_id)

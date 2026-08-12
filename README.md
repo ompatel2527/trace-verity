@@ -99,6 +99,18 @@ curl -X POST http://localhost:8000/research-runs/<research_run_id>/report
 
 The report endpoint now prefers evidence-backed citations once parsed chunks and evidence exist.
 
+Verify citations:
+
+```bash
+curl -X POST http://localhost:8000/research-runs/<research_run_id>/verify
+```
+
+Frontend routes:
+
+- Dashboard: `http://localhost:3000`
+- New research: `http://localhost:3000/research/new`
+- Run detail: `http://localhost:3000/runs/<research_run_id>`
+
 ## Roadmap
 
 The one-month build plan is in [docs/TRACEVERITY_30_DAY_ROADMAP.md](docs/TRACEVERITY_30_DAY_ROADMAP.md).

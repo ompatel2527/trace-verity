@@ -23,6 +23,17 @@ def test_create_research_run_creates_default_project() -> None:
     assert research_run.project.name == "Default Project"
 
 
+def test_list_recent_research_runs_returns_newest_first() -> None:
+    db = make_session()
+    service = ResearchRunService(db)
+    older = service.create(ResearchRunCreate(topic="Older run"))
+    newer = service.create(ResearchRunCreate(topic="Newer run"))
+
+    runs = service.list_recent()
+
+    assert [run.id for run in runs[:2]] == [newer.id, older.id]
+
+
 def test_create_research_run_rejects_unknown_project_id() -> None:
     db = make_session()
     service = ResearchRunService(db)
@@ -38,4 +49,3 @@ def test_create_research_run_rejects_unknown_project_id() -> None:
         assert "missing-project-id" in str(exc)
     else:
         raise AssertionError("Expected ProjectNotFoundError")
-

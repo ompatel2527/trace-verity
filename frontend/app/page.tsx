@@ -1,54 +1,107 @@
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+
+import { listResearchRuns } from "./lib/api";
+import { formatDateTime } from "./lib/format";
+import type { ResearchRun } from "./lib/types";
+
+export default function DashboardPage() {
+  const [runs, setRuns] = useState<ResearchRun[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    listResearchRuns()
+      .then(setRuns)
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const counts = useMemo(
+    () => ({
+      total: runs.length,
+      verified: runs.filter((run) => run.status === "verified").length,
+      active: runs.filter((run) => !["verified", "failed"].includes(run.status)).length,
+    }),
+    [runs]
+  );
+
   return (
-    <main className="shell">
-      <section className="workspace">
-        <aside className="sidebar">
-          <div className="brand">
-            <span className="mark">TV</span>
-            <div>
-              <strong>TraceVerity</strong>
-              <p>Research workspace</p>
-            </div>
+    <main className="appShell">
+      <Sidebar />
+      <section className="mainPane">
+        <header className="pageHeader">
+          <div>
+            <p className="eyebrow">Dashboard</p>
+            <h1>Research Runs</h1>
           </div>
-          <nav aria-label="Primary navigation">
-            <a href="/">Dashboard</a>
-            <a href="/">New research</a>
-            <a href="/">Sources</a>
-          </nav>
-        </aside>
+          <Link className="primaryButton" href="/research/new">
+            New Research
+          </Link>
+        </header>
 
-        <section className="content">
-          <header className="topbar">
-            <div>
-              <p className="eyebrow">Day 1 scaffold</p>
-              <h1>Evidence-grounded research, built one verified claim at a time.</h1>
-            </div>
-            <a className="health" href={`${apiBaseUrl}/health`}>
-              API Health
-            </a>
-          </header>
+        <section className="metricGrid" aria-label="Research run metrics">
+          <Metric label="Total" value={counts.total} />
+          <Metric label="Active" value={counts.active} />
+          <Metric label="Verified" value={counts.verified} />
+        </section>
 
-          <section className="statusGrid" aria-label="Build status">
-            <article>
-              <span>01</span>
-              <h2>Frontend</h2>
-              <p>Next.js App Router shell is ready for the research workflow UI.</p>
-            </article>
-            <article>
-              <span>02</span>
-              <h2>Backend</h2>
-              <p>FastAPI service exposes the first health endpoint for local checks.</p>
-            </article>
-            <article>
-              <span>03</span>
-              <h2>Worker</h2>
-              <p>Research worker placeholder is ready for queue integration.</p>
-            </article>
-          </section>
+        <section className="panel">
+          <div className="panelHeader">
+            <h2>Recent Runs</h2>
+            <span>{loading ? "Loading" : `${runs.length} shown`}</span>
+          </div>
+
+          {error ? <p className="notice">API unavailable: {error}</p> : null}
+          {!loading && !error && runs.length === 0 ? (
+            <p className="notice">No research runs yet.</p>
+          ) : null}
+
+          <div className="runList">
+            {runs.map((run) => (
+              <Link className="runRow" href={`/runs/${run.id}`} key={run.id}>
+                <div>
+                  <strong>{run.topic}</strong>
+                  <p>{run.project.name}</p>
+                </div>
+                <span className={`statusPill status-${run.status}`}>{run.status}</span>
+                <time>{formatDateTime(run.created_at)}</time>
+              </Link>
+            ))}
+          </div>
         </section>
       </section>
     </main>
   );
 }
+
+function Sidebar() {
+  return (
+    <aside className="sidebar">
+      <Link className="brand" href="/">
+        <span className="mark">TV</span>
+        <div>
+          <strong>TraceVerity</strong>
+          <p>Research workspace</p>
+        </div>
+      </Link>
+      <nav aria-label="Primary navigation">
+        <Link href="/">Dashboard</Link>
+        <Link href="/research/new">New Research</Link>
+        <Link href="/projects/default">Projects</Link>
+      </nav>
+    </aside>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: number }) {
+  return (
+    <article className="metric">
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </article>
+  );
+}
+

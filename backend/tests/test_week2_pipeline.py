@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.db.base import Base
 from app.models.source import Source
 from app.schemas.research_run import ResearchRunCreate
+from app.services.citation_verifier import CitationVerifierService
 from app.services.evidence_extractor import EvidenceExtractorService
 from app.services.fetcher import FetchResult
 from app.services.ingestion import SourceIngestionService
@@ -128,3 +129,26 @@ def test_evidence_extraction_and_report_v2_are_chunk_grounded() -> None:
     assert all(citation.status == "evidence_backed" for citation in citations)
     assert all(citation.evidence_id is not None for citation in citations)
 
+
+def test_citation_verifier_marks_evidence_backed_citations_verified() -> None:
+    db = make_session()
+    research_run = make_research_run(db)
+    PlannerService(db).create_or_replace_plan(research_run)
+    SearchService(db).search_for_run(research_run)
+    html = (
+        b"<html><body><p>TraceVerity citation verification checks that each citation links "
+        b"to stored source evidence and a source chunk before marking it verified.</p></body></html>"
+    )
+    SourceIngestionService(
+        db,
+        fetcher=FakeFetcher(html, "text/html"),
+        parser=DocumentParser(max_chunk_chars=180, overlap_chars=20),
+    ).ingest_sources_for_run(research_run)
+    EvidenceExtractorService(db).extract_for_run(research_run)
+    ReportWriterService(db).build_basic_report(research_run)
+
+    results = CitationVerifierService(db).verify_for_run(research_run)
+
+    assert results
+    assert all(result.status == "verified" for result in results)
+    assert research_run.status == "verified"
