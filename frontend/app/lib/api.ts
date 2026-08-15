@@ -1,4 +1,4 @@
-import type { Report, ResearchRun } from "./types";
+import type { Report, ResearchRun, SourceReview, VerificationRun } from "./types";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
@@ -49,3 +49,24 @@ export function getReport(id: string): Promise<Report> {
   return request<Report>(`/research-runs/${id}/report`);
 }
 
+export function updateReportSection(
+  researchRunId: string,
+  sectionId: string,
+  payload: { title?: string; content?: string }
+): Promise<Report["sections"][number]> {
+  return request<Report["sections"][number]>(
+    `/research-runs/${researchRunId}/report-sections/${sectionId}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function getSourceReview(id: string): Promise<SourceReview> {
+  return request<SourceReview>(`/research-runs/${id}/sources`);
+}
+
+export function verifyCitations(id: string): Promise<VerificationRun> {
+  return request<VerificationRun>(`/research-runs/${id}/verify`, { method: "POST" });
+}

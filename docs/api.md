@@ -146,3 +146,36 @@ POST /api/v1/research-runs/{research_run_id}/verify
 ```
 
 The Day 13 verifier checks that each citation points to stored source evidence and a source chunk. It records a `verification_result` for every citation and updates citation status to `verified`, `warning`, or `failed`.
+
+## Live Progress Events
+
+```http
+GET /research-runs/{research_run_id}/events
+```
+
+The Day 17 event stream emits `progress` events for planning, searching, fetching, parsing, evidence extraction, report writing, and citation verification. Each event contains `step`, `status`, and `message`.
+
+## Source Review Panel Data
+
+```http
+GET /research-runs/{research_run_id}/sources
+GET /api/v1/research-runs/{research_run_id}/sources
+```
+
+Returns stored source metadata, parsed chunks, and extracted evidence for the run detail source panel.
+
+## Edit Report Section
+
+```http
+PATCH /research-runs/{research_run_id}/report-sections/{section_id}
+PATCH /api/v1/research-runs/{research_run_id}/report-sections/{section_id}
+```
+
+Request body:
+
+```json
+{
+  "title": "Updated section title",
+  "content": "Updated section content"
+}
+```

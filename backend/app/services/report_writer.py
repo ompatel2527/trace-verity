@@ -6,6 +6,7 @@ from app.models.evidence import Evidence
 from app.models.report_section import ReportSection
 from app.models.research_run import ResearchRun
 from app.models.source import Source
+from app.schemas.report import ReportSectionUpdate
 
 
 class ReportWriterService:
@@ -50,6 +51,28 @@ class ReportWriterService:
         research_run.status = "reported"
         self.db.commit()
         return self._sections_for_run(research_run.id), self._citations_for_run(research_run.id)
+
+    def update_section(
+        self,
+        research_run: ResearchRun,
+        section_id: str,
+        payload: ReportSectionUpdate,
+    ) -> ReportSection | None:
+        statement = select(ReportSection).where(
+            ReportSection.id == section_id,
+            ReportSection.research_run_id == research_run.id,
+        )
+        section = self.db.scalars(statement).one_or_none()
+        if section is None:
+            return None
+        if payload.title is not None:
+            section.title = payload.title
+        if payload.content is not None:
+            section.content = payload.content
+        section.status = "edited"
+        self.db.commit()
+        self.db.refresh(section)
+        return section
 
     def _outline_for_run(self, research_run: ResearchRun) -> list[str]:
         if research_run.plan is not None and research_run.plan.report_outline:

@@ -235,9 +235,10 @@ Deliverable: User can start a research run from the UI.
 
 #### Day 17: Server-Sent Events Progress Timeline
 
-- Implement backend progress events.
-- Stream events from worker/backend to the frontend.
-- Add live timeline states:
+- Status: Complete in code.
+- Implemented backend progress events derived from stored run data.
+- Stream events from backend to the frontend.
+- Added live timeline states:
   - Planning
   - Searching
   - Fetching
@@ -252,30 +253,33 @@ Deliverable: User sees live research progress.
 
 #### Day 18: Report Viewer and TipTap Editor
 
-- Add TipTap editor.
+- Status: Complete in code with a native section editor.
 - Render generated report sections as editable content.
 - Save edits back to the backend.
-- Preserve citation anchors during editing.
+- Preserve citation badges alongside each editable section.
+- TipTap is deferred until richer document editing is needed.
 
 Deliverable: User can edit the generated report.
 
 #### Day 19: Sources Panel
 
-- Build a source viewer panel.
-- Show source metadata, parsed chunks, and extracted evidence.
-- Let the user jump from a citation to its source evidence.
+- Status: Complete in code.
+- Built a source viewer panel.
+- Show source metadata and extracted evidence context.
+- Citation cards expose linked evidence text.
 
 Deliverable: User can inspect where claims came from.
 
 #### Day 20: Citation Hover Cards
 
-- Add citation badges in the report.
-- Add hover cards with:
+- Status: Complete in code.
+- Added citation badges in the report editor.
+- Added citation cards with:
   - Source title
   - URL or PDF page
   - Supporting evidence
   - Verification status
-- Visually distinguish verified, warning, and failed citations.
+- Visually distinguish citation and verification status in the side panel.
 
 Deliverable: Citations are clickable, inspectable, and trust-oriented.
 

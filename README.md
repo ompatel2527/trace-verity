@@ -111,6 +111,13 @@ Frontend routes:
 - New research: `http://localhost:3000/research/new`
 - Run detail: `http://localhost:3000/runs/<research_run_id>`
 
+The run detail view now includes:
+
+- Server-Sent Events progress timeline
+- Editable report sections
+- Source panel
+- Citation cards with evidence and verification status
+
 ## Roadmap
 
 The one-month build plan is in [docs/TRACEVERITY_30_DAY_ROADMAP.md](docs/TRACEVERITY_30_DAY_ROADMAP.md).

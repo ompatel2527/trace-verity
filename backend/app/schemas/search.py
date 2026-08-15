@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.evidence import EvidenceRead
+
 
 class SearchQueryRead(BaseModel):
     id: str
@@ -62,3 +64,8 @@ class SourceIngestionRead(BaseModel):
     sources: list[SourceRead]
     chunks: list[SourceChunkRead]
 
+
+class SourceReviewRead(BaseModel):
+    sources: list[SourceRead]
+    chunks: list[SourceChunkRead]
+    evidence: list[EvidenceRead]

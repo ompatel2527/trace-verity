@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.db.base import Base
 from app.models.source import Source
+from app.schemas.report import ReportSectionUpdate
 from app.schemas.research_run import ResearchRunCreate
 from app.services.citation_verifier import CitationVerifierService
 from app.services.evidence_extractor import EvidenceExtractorService
@@ -13,6 +14,7 @@ from app.services.fetcher import FetchResult
 from app.services.ingestion import SourceIngestionService
 from app.services.parsing import DocumentParser
 from app.services.planner import PlannerService
+from app.services.progress import ProgressService
 from app.services.report_writer import ReportWriterService
 from app.services.research_runs import ResearchRunService
 from app.services.search import SearchService
@@ -152,3 +154,36 @@ def test_citation_verifier_marks_evidence_backed_citations_verified() -> None:
     assert results
     assert all(result.status == "verified" for result in results)
     assert research_run.status == "verified"
+
+
+def test_progress_timeline_reflects_completed_pipeline_steps() -> None:
+    db = make_session()
+    research_run = make_research_run(db)
+    PlannerService(db).create_or_replace_plan(research_run)
+    SearchService(db).search_for_run(research_run)
+
+    events = ProgressService(db).timeline_for_run(research_run)
+
+    statuses = {event.step: event.status for event in events}
+    assert statuses["planning"] == "complete"
+    assert statuses["searching"] == "complete"
+    assert statuses["fetching"] == "complete"
+    assert statuses["parsing"] == "active"
+
+
+def test_report_section_can_be_edited_after_generation() -> None:
+    db = make_session()
+    research_run = make_research_run(db)
+    PlannerService(db).create_or_replace_plan(research_run)
+    sections, _ = ReportWriterService(db).build_basic_report(research_run)
+
+    updated = ReportWriterService(db).update_section(
+        research_run,
+        sections[0].id,
+        ReportSectionUpdate(title="Edited title", content="Edited report content"),
+    )
+
+    assert updated is not None
+    assert updated.title == "Edited title"
+    assert updated.content == "Edited report content"
+    assert updated.status == "edited"

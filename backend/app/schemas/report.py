@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CitationRead(BaseModel):
@@ -35,3 +35,7 @@ class ReportRead(BaseModel):
     sections: list[ReportSectionRead]
     citations: list[CitationRead]
 
+
+class ReportSectionUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    content: str | None = Field(default=None, min_length=1)

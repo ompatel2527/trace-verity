@@ -178,6 +178,14 @@ h3 {
   white-space: nowrap;
 }
 
+.buttonCluster {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .primaryButton {
   background: var(--accent);
   color: #ffffff;
@@ -364,6 +372,18 @@ textarea {
   margin-top: 16px;
 }
 
+.workGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+  align-items: start;
+}
+
+.sideStack {
+  display: grid;
+  gap: 16px;
+}
+
 .sectionStack {
   display: grid;
   gap: 12px;
@@ -375,10 +395,135 @@ textarea {
   padding: 14px;
 }
 
-.reportSection p {
+.reportSection p,
+.citationCard p,
+.sourceItem p,
+.timelineItem p {
   margin: 0;
   color: var(--muted);
   line-height: 1.6;
+}
+
+.sectionTitleInput {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0 0 10px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.sectionEditor {
+  min-height: 170px;
+  margin-top: 12px;
+  border-color: var(--line);
+  line-height: 1.55;
+}
+
+.sectionFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.citationBadgeRow {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.citationBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.timeline {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timelineItem {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.timelineItem > span {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  margin-top: 5px;
+  background: #cfd8d5;
+}
+
+.timeline-complete > span {
+  background: var(--accent);
+}
+
+.timeline-active > span {
+  background: var(--warning);
+}
+
+.timelineItem strong {
+  display: block;
+  text-transform: capitalize;
+}
+
+.sourceList,
+.citationCardList {
+  display: grid;
+  gap: 10px;
+}
+
+.sourceItem,
+.citationCard {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.sourceItem a {
+  display: inline-flex;
+  margin-top: 8px;
+  color: var(--accent-strong);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.citationCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.citationCardTop span {
+  border-radius: 999px;
+  background: #eef2f1;
+  color: #3d4b47;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.citationCard small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  line-height: 1.45;
 }
 
 @media (max-width: 860px) {
@@ -406,7 +551,8 @@ textarea {
   }
 
   .metricGrid,
-  .detailGrid {
+  .detailGrid,
+  .workGrid {
     grid-template-columns: 1fr;
   }
 
@@ -418,4 +564,3 @@ textarea {
     text-align: left;
   }
 }
-
