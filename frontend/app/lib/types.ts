@@ -20,6 +20,7 @@ export type ResearchPlan = {
 export type ResearchRun = {
   id: string;
   project_id: string;
+  idempotency_key: string | null;
   topic: string;
   status: string;
   created_at: string;
@@ -119,4 +120,13 @@ export type ProgressEvent = {
   step: string;
   status: "complete" | "active" | "pending";
   message: string;
+};
+
+export type ExportRecord = {
+  id: string;
+  research_run_id: string;
+  export_type: string;
+  status: string;
+  file_path: string | null;
+  created_at: string;
 };

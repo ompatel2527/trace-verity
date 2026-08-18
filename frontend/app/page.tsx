@@ -54,9 +54,16 @@ export default function DashboardPage() {
             <span>{loading ? "Loading" : `${runs.length} shown`}</span>
           </div>
 
-          {error ? <p className="notice">API unavailable: {error}</p> : null}
+          {error ? <p className="notice errorNotice">API unavailable: {error}</p> : null}
+          {loading ? <p className="notice">Loading recent research runs.</p> : null}
           {!loading && !error && runs.length === 0 ? (
-            <p className="notice">No research runs yet.</p>
+            <div className="emptyState">
+              <strong>No research runs yet</strong>
+              <p>Create your first workspace to start collecting sources and grounded citations.</p>
+              <Link className="secondaryButton" href="/research/new">
+                New Research
+              </Link>
+            </div>
           ) : null}
 
           <div className="runList">
@@ -104,4 +111,3 @@ function Metric({ label, value }: { label: string; value: number }) {
     </article>
   );
 }
-

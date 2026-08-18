@@ -1,6 +1,12 @@
 # TraceVerity API
 
-The Day 2 backend exposes the first research-run endpoints. Routes are available under both `/api/v1` and the unversioned root paths for convenience during early development.
+The backend exposes research-run endpoints under both `/api/v1` and the unversioned root paths for convenience during early development. Workspace routes use a simple month-one auth header:
+
+```http
+X-TraceVerity-User-Email: demo@traceverity.local
+```
+
+For browser `EventSource` and PDF downloads, pass the same identity as `?user_email=demo@traceverity.local`.
 
 ## Health
 
@@ -26,7 +32,8 @@ Request body:
 ```json
 {
   "topic": "How should AI research systems verify citations?",
-  "project_name": "TraceVerity Research"
+  "project_name": "TraceVerity Research",
+  "idempotency_key": "traceverity-research-ai-citation-verification"
 }
 ```
 
@@ -44,6 +51,7 @@ Response shape:
 {
   "id": "research-run-id",
   "project_id": "project-id",
+  "idempotency_key": "traceverity-research-ai-citation-verification",
   "topic": "How should AI research systems verify citations?",
   "status": "queued",
   "created_at": "2026-07-30T00:00:00Z",
@@ -52,6 +60,7 @@ Response shape:
   "completed_at": null,
   "project": {
     "id": "project-id",
+    "owner_id": "user-id",
     "name": "TraceVerity Research",
     "created_at": "2026-07-30T00:00:00Z",
     "updated_at": "2026-07-30T00:00:00Z"
@@ -85,7 +94,7 @@ Example:
 curl -N http://localhost:8000/research-runs/<research_run_id>/events
 ```
 
-The Day 2 endpoint emits a starter `status` event and heartbeat. Day 3 and Day 4 work will connect this stream to actual planner, queue, and worker progress.
+The event stream emits progress events for planner, search, fetch, parse, evidence, report, and verification states, followed by a status event.
 
 ## Create Research Plan
 
@@ -179,3 +188,25 @@ Request body:
   "content": "Updated section content"
 }
 ```
+
+## Run Or Cancel Pipeline
+
+```http
+POST /research-runs/{research_run_id}/pipeline
+POST /api/v1/research-runs/{research_run_id}/pipeline
+POST /research-runs/{research_run_id}/cancel
+POST /api/v1/research-runs/{research_run_id}/cancel
+```
+
+The Day 24 pipeline endpoint runs the sequential MVP pipeline with retry handling and idempotent service behavior. The cancel endpoint marks active queued/running work as `cancelled`.
+
+## Export PDF
+
+```http
+POST /research-runs/{research_run_id}/exports/pdf
+POST /api/v1/research-runs/{research_run_id}/exports/pdf
+GET /research-runs/{research_run_id}/exports/{export_id}/download
+GET /api/v1/research-runs/{research_run_id}/exports/{export_id}/download
+```
+
+PDF exports include the topic, research plan summary, report sections, citations, source list, and verification summary. Export metadata is stored in the `exports` table.

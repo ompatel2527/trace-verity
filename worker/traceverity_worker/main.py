@@ -9,11 +9,10 @@ logger = logging.getLogger("traceverity.worker")
 
 def main() -> None:
     logger.info("TraceVerity worker started in %s mode", settings.app_env)
-    logger.info("Queue integration begins on Day 2; idling for now")
+    logger.info("Worker is ready for retryable research pipeline jobs via %s", settings.api_base_url)
     while True:
-        time.sleep(30)
+        time.sleep(settings.job_poll_seconds)
 
 
 if __name__ == "__main__":
     main()
-

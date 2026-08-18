@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from sqlalchemy import DateTime, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
 
@@ -24,3 +24,4 @@ class User(Base):
         onupdate=utc_now,
     )
 
+    projects = relationship("Project", back_populates="owner")

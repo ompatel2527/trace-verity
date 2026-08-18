@@ -291,6 +291,11 @@ h3 {
   color: var(--danger);
 }
 
+.status-cancelled {
+  background: #f0eeee;
+  color: #5b5351;
+}
+
 .status-reported,
 .status-evidence_extracted,
 .status-parsed,
@@ -487,6 +492,45 @@ textarea {
   gap: 10px;
 }
 
+.emptyState,
+.loadingState {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  background: #fbfcfb;
+  padding: 18px;
+}
+
+.emptyState p,
+.loadingState p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.loadingState {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.loadingState span {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--accent);
+  border-radius: 999px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .sourceItem,
 .citationCard {
   border: 1px solid var(--line);
@@ -544,6 +588,10 @@ textarea {
 
   .pageHeader {
     display: grid;
+  }
+
+  .buttonCluster {
+    justify-content: flex-start;
   }
 
   h1 {

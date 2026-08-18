@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     source_chunk_overlap_chars: int = 180
     max_evidence_per_chunk: int = 2
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    export_dir: str = "exports"
+    demo_user_email: str = "demo@traceverity.local"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

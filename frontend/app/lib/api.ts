@@ -1,12 +1,17 @@
-import type { Report, ResearchRun, SourceReview, VerificationRun } from "./types";
+import type { ExportRecord, Report, ResearchRun, SourceReview, VerificationRun } from "./types";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+export const TRACEVERITY_USER_EMAIL =
+  process.env.NEXT_PUBLIC_TRACEVERITY_USER_EMAIL ?? "demo@traceverity.local";
+const TRACEVERITY_USER_NAME = process.env.NEXT_PUBLIC_TRACEVERITY_USER_NAME ?? "TraceVerity Demo";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      "X-TraceVerity-User-Email": TRACEVERITY_USER_EMAIL,
+      "X-TraceVerity-User-Name": TRACEVERITY_USER_NAME,
       ...(init?.headers ?? {}),
     },
   });
@@ -19,6 +24,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+export function authQuery(): string {
+  return new URLSearchParams({ user_email: TRACEVERITY_USER_EMAIL }).toString();
+}
+
 export function listResearchRuns(): Promise<ResearchRun[]> {
   return request<ResearchRun[]>("/research-runs");
 }
@@ -27,6 +36,7 @@ export function createResearchRun(topic: string, projectName: string): Promise<R
   return request<ResearchRun>("/research-runs", {
     method: "POST",
     body: JSON.stringify({
+      idempotency_key: `${projectName}:${topic}`.toLowerCase().slice(0, 120),
       topic,
       project_name: projectName,
     }),
@@ -69,4 +79,20 @@ export function getSourceReview(id: string): Promise<SourceReview> {
 
 export function verifyCitations(id: string): Promise<VerificationRun> {
   return request<VerificationRun>(`/research-runs/${id}/verify`, { method: "POST" });
+}
+
+export function runPipeline(id: string): Promise<ResearchRun> {
+  return request<ResearchRun>(`/research-runs/${id}/pipeline`, { method: "POST" });
+}
+
+export function cancelResearchRun(id: string): Promise<ResearchRun> {
+  return request<ResearchRun>(`/research-runs/${id}/cancel`, { method: "POST" });
+}
+
+export function exportPdf(id: string): Promise<ExportRecord> {
+  return request<ExportRecord>(`/research-runs/${id}/exports/pdf`, { method: "POST" });
+}
+
+export function exportDownloadUrl(researchRunId: string, exportId: string): string {
+  return `${API_BASE_URL}/research-runs/${researchRunId}/exports/${exportId}/download?${authQuery()}`;
 }

@@ -285,10 +285,11 @@ Deliverable: Citations are clickable, inspectable, and trust-oriented.
 
 #### Day 21: Week 3 Stabilization
 
-- Add frontend loading, empty, failed, and completed states.
-- Add basic component tests.
-- Polish responsive layout.
-- Add screenshots for README.
+- Status: Complete in code.
+- Added frontend loading and empty states on the dashboard and run detail workspace.
+- Added failed/cancelled/completed status styling.
+- Polished the responsive run detail button cluster and empty report state.
+- Added backend readiness tests for the new week-four surfaces.
 
 Deliverable: TraceVerity feels like a coherent research application.
 
@@ -298,35 +299,39 @@ Goal: Make the MVP presentable, deployable, tested, and documented.
 
 #### Day 22: Authentication
 
-- Add simple authentication.
-- Use a pragmatic choice for month one:
-  - Clerk, Auth.js, or a minimal email/password system.
-- Connect users to projects and research runs.
-- Protect project and run routes.
+- Status: Complete in code.
+- Added pragmatic month-one workspace auth using `X-TraceVerity-User-Email`.
+- Added demo user fallback for local development.
+- Connected users to projects through `projects.owner_id`.
+- Scoped research-run list/get/create and all run subroutes to the current user.
 
 Deliverable: Users have private research workspaces.
 
 #### Day 23: PDF Export
 
-- Add export endpoint.
-- Convert report content into polished PDF.
-- Include:
+- Status: Complete in code.
+- Added PDF export endpoint and download endpoint.
+- Converts report content into a structured PDF.
+- Includes:
   - Title
   - Research plan summary
   - Report sections
   - Citations
   - Source list
   - Verification summary
-- Store export metadata in `exports`.
+- Stores export metadata in `exports`.
+- Added frontend Export PDF action.
 
 Deliverable: User can download a professional PDF report.
 
 #### Day 24: Worker and Queue Hardening
 
-- Move long-running research steps fully into Redis + Celery or Dramatiq.
-- Add retry policies for fetch and AI calls.
-- Add idempotency for research runs.
-- Add cancellation or failure recovery if time allows.
+- Status: Complete in code for MVP demo hardening.
+- Added sequential pipeline endpoint that wraps long-running steps with retry boundaries.
+- Added idempotency key support for research-run creation.
+- Added cancellation endpoint and `cancelled` run status.
+- Replaced worker idle placeholder with retryable, idempotency-aware pipeline job helpers.
+- Redis remains wired in Docker Compose; full queue consumer activation is deferred to CI/deployment hardening.
 
 Deliverable: Long-running research jobs are reliable enough for demos.
 

@@ -98,6 +98,18 @@ FastAPI CORS allows local browser calls from the Next.js dev server.
 
 The run detail page now consumes Server-Sent Events from `/research-runs/{id}/events` and renders a progress timeline. Report sections are editable through a patch endpoint, and the run detail view includes a source panel plus citation cards that show evidence text and verification status.
 
+## Day 21-24 Readiness Layer
+
+TraceVerity now has the first presentable MVP hardening layer:
+
+- Workspace ownership is attached to `users` through `projects.owner_id`.
+- Frontend requests send a simple dev auth identity with `X-TraceVerity-User-Email`.
+- Research-run creation supports an `idempotency_key` so repeated job starts can return the same run.
+- The run detail page has explicit loading, empty, failed, completed, cancellation, pipeline, and export states.
+- `POST /research-runs/{id}/pipeline` runs the sequential MVP pipeline with retry boundaries.
+- `POST /research-runs/{id}/exports/pdf` creates a downloadable PDF and stores metadata in `exports`.
+- The worker package now has retryable pipeline job helpers that call the backend with user and idempotency headers.
+
 ## MVP Boundary
 
 The first-month MVP should keep orchestration sequential and auditable. LangGraph, pgvector, multi-agent mode, browser automation, and team collaboration are future enhancements after the basic evidence pipeline is reliable.

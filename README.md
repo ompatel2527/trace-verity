@@ -4,14 +4,14 @@ TraceVerity is an AI research platform for structured, evidence-grounded researc
 
 ## Current Status
 
-Day 1 scaffold is in place:
+Day 21-24 work is in place:
 
 - Monorepo layout for frontend, backend, worker, docs, docker, scripts, and CI.
-- Minimal FastAPI backend with a health endpoint.
-- Minimal Next.js frontend landing screen.
-- Worker placeholder ready for queue integration.
+- FastAPI backend with owner-scoped research runs, planning, source ingestion, evidence extraction, citation verification, PDF export, and pipeline controls.
+- Next.js research workspace with loading/empty/error states, live progress, editable report sections, source review, citation cards, and PDF export.
+- Worker package with retryable, idempotency-aware pipeline job helpers.
 - Docker Compose wiring for PostgreSQL, Redis, backend, worker, and frontend.
-- Initial architecture documentation.
+- Architecture, API, and one-month roadmap documentation.
 
 ## Repository Layout
 
@@ -58,19 +58,21 @@ Create a research run:
 ```bash
 curl -X POST http://localhost:8000/research-runs \
   -H "Content-Type: application/json" \
+  -H "X-TraceVerity-User-Email: demo@traceverity.local" \
   -d '{"topic":"How should AI research systems verify citations?","project_name":"TraceVerity Research"}'
 ```
 
 Fetch a research run:
 
 ```bash
-curl http://localhost:8000/research-runs/<research_run_id>
+curl -H "X-TraceVerity-User-Email: demo@traceverity.local" \
+  http://localhost:8000/research-runs/<research_run_id>
 ```
 
 Stream starter progress events:
 
 ```bash
-curl -N http://localhost:8000/research-runs/<research_run_id>/events
+curl -N "http://localhost:8000/research-runs/<research_run_id>/events?user_email=demo@traceverity.local"
 ```
 
 More endpoint details are in [docs/api.md](docs/api.md).
@@ -105,6 +107,16 @@ Verify citations:
 curl -X POST http://localhost:8000/research-runs/<research_run_id>/verify
 ```
 
+Run the hardened sequential pipeline and export a PDF:
+
+```bash
+curl -X POST http://localhost:8000/research-runs/<research_run_id>/pipeline \
+  -H "X-TraceVerity-User-Email: demo@traceverity.local"
+
+curl -X POST http://localhost:8000/research-runs/<research_run_id>/exports/pdf \
+  -H "X-TraceVerity-User-Email: demo@traceverity.local"
+```
+
 Frontend routes:
 
 - Dashboard: `http://localhost:3000`
@@ -117,6 +129,7 @@ The run detail view now includes:
 - Editable report sections
 - Source panel
 - Citation cards with evidence and verification status
+- Pipeline, cancellation, and PDF export actions
 
 ## Roadmap
 

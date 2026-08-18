@@ -6,10 +6,15 @@ import { useEffect, useMemo, useState } from "react";
 
 import {
   API_BASE_URL,
+  authQuery,
   buildReport,
+  cancelResearchRun,
+  exportDownloadUrl,
+  exportPdf,
   getReport,
   getResearchRun,
   getSourceReview,
+  runPipeline,
   updateReportSection,
   verifyCitations,
 } from "../../lib/api";
@@ -32,13 +37,18 @@ export default function ResearchRunPage() {
   const [progress, setProgress] = useState<ProgressEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [working, setWorking] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    refreshRun(params.id, setRun, setReport, setSourceReview, setError);
+    refreshRun(params.id, setRun, setReport, setSourceReview, setError).finally(() =>
+      setLoading(false)
+    );
   }, [params.id]);
 
   useEffect(() => {
-    const events = new EventSource(`${API_BASE_URL}/research-runs/${params.id}/events`);
+    const events = new EventSource(
+      `${API_BASE_URL}/research-runs/${params.id}/events?${authQuery()}`
+    );
     events.addEventListener("progress", (event) => {
       setProgress((current) => mergeProgress(current, JSON.parse(event.data) as ProgressEvent));
     });
@@ -75,6 +85,44 @@ export default function ResearchRunPage() {
     }
   }
 
+  async function runAll() {
+    setWorking("pipeline");
+    setError(null);
+    try {
+      setRun(await runPipeline(params.id));
+      await refreshRun(params.id, setRun, setReport, setSourceReview, setError);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not run research pipeline");
+    } finally {
+      setWorking(null);
+    }
+  }
+
+  async function cancel() {
+    setWorking("cancel");
+    setError(null);
+    try {
+      setRun(await cancelResearchRun(params.id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not cancel research run");
+    } finally {
+      setWorking(null);
+    }
+  }
+
+  async function downloadPdf() {
+    setWorking("export");
+    setError(null);
+    try {
+      const createdExport = await exportPdf(params.id);
+      window.open(exportDownloadUrl(params.id, createdExport.id), "_blank", "noopener,noreferrer");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not export PDF");
+    } finally {
+      setWorking(null);
+    }
+  }
+
   const citationsBySection = useMemo(() => groupCitations(report?.citations ?? []), [report]);
 
   return (
@@ -101,8 +149,21 @@ export default function ResearchRunPage() {
             <h1>{run?.topic ?? "Loading"}</h1>
           </div>
           <div className="buttonCluster">
+            <button
+              className="secondaryButton"
+              disabled={working !== null || !run || ["verified", "cancelled"].includes(run.status)}
+              onClick={cancel}
+            >
+              {working === "cancel" ? "Cancelling" : "Cancel Run"}
+            </button>
+            <button className="secondaryButton" disabled={working !== null} onClick={runAll}>
+              {working === "pipeline" ? "Running" : "Run Pipeline"}
+            </button>
             <button className="secondaryButton" disabled={working !== null} onClick={verify}>
               {working === "verify" ? "Verifying" : "Verify"}
+            </button>
+            <button className="secondaryButton" disabled={working !== null} onClick={downloadPdf}>
+              {working === "export" ? "Exporting" : "Export PDF"}
             </button>
             <button className="primaryButton" disabled={working !== null} onClick={createReport}>
               {working === "report" ? "Building" : "Build Report"}
@@ -111,6 +172,8 @@ export default function ResearchRunPage() {
         </header>
 
         {error ? <p className="notice errorNotice">{error}</p> : null}
+
+        {loading ? <LoadingState label="Loading research workspace" /> : null}
 
         {run ? (
           <section className="detailGrid">
@@ -133,6 +196,13 @@ export default function ResearchRunPage() {
 
             <ProgressTimeline progress={progress} run={run} />
           </section>
+        ) : !loading ? (
+          <EmptyState
+            actionHref="/"
+            actionLabel="Back to Dashboard"
+            message="This research run could not be found in your workspace."
+            title="Run unavailable"
+          />
         ) : null}
 
         <section className="workGrid">
@@ -161,7 +231,12 @@ export default function ResearchRunPage() {
                 ))}
               </div>
             ) : (
-              <p className="notice">No report sections stored.</p>
+              <EmptyState
+                actionLabel="Build Report"
+                message="Generate the first editable draft once planning and source collection are ready."
+                onAction={createReport}
+                title="No report yet"
+              />
             )}
           </section>
 
@@ -176,6 +251,45 @@ export default function ResearchRunPage() {
         </section>
       </section>
     </main>
+  );
+}
+
+function LoadingState({ label }: { label: string }) {
+  return (
+    <section className="panel loadingState" aria-live="polite">
+      <span />
+      <p>{label}</p>
+    </section>
+  );
+}
+
+function EmptyState({
+  actionHref,
+  actionLabel,
+  message,
+  onAction,
+  title,
+}: {
+  actionHref?: string;
+  actionLabel: string;
+  message: string;
+  onAction?: () => void;
+  title: string;
+}) {
+  return (
+    <div className="emptyState">
+      <strong>{title}</strong>
+      <p>{message}</p>
+      {actionHref ? (
+        <Link className="secondaryButton" href={actionHref}>
+          {actionLabel}
+        </Link>
+      ) : (
+        <button className="secondaryButton" onClick={onAction}>
+          {actionLabel}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -283,14 +397,15 @@ function EditableSection({
 }
 
 function SourcesPanel({ sourceReview }: { sourceReview: SourceReview | null }) {
+  const sources = sourceReview?.sources ?? [];
   return (
     <section className="panel">
       <div className="panelHeader">
         <h2>Sources</h2>
-        <span>{sourceReview ? sourceReview.sources.length : 0}</span>
+        <span>{sources.length}</span>
       </div>
       <div className="sourceList">
-        {sourceReview?.sources.slice(0, 8).map((source) => (
+        {sources.slice(0, 8).map((source) => (
           <article className="sourceItem" key={source.id}>
             <strong>{source.title}</strong>
             <p>{source.publisher ?? source.source_type} · {source.parse_status}</p>
@@ -298,7 +413,8 @@ function SourcesPanel({ sourceReview }: { sourceReview: SourceReview | null }) {
               Open source
             </a>
           </article>
-        )) ?? <p className="notice">No sources stored.</p>}
+        ))}
+        {sources.length === 0 ? <p className="notice">No sources stored.</p> : null}
       </div>
     </section>
   );
