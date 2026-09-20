@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
     "build": "next build",
+    "test": "node --test tests/*.test.mjs",
     "start": "next start",
     "lint": "next lint"
   },
@@ -21,4 +22,3 @@
     "tailwindcss": "^4.1.0"
   }
 }
-

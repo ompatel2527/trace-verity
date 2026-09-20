@@ -1,4 +1,3 @@
 # GitHub Workflows
 
-CI workflows will be added after the backend and frontend test commands are established.
-
+`ci.yml` runs the MVP release checks for backend, frontend, worker, and Docker packaging on pull requests and pushes to `main`.

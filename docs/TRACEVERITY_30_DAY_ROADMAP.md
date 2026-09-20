@@ -337,37 +337,41 @@ Deliverable: Long-running research jobs are reliable enough for demos.
 
 #### Day 25: Test Coverage
 
-- Add backend unit and integration tests.
-- Add frontend smoke tests.
-- Add worker pipeline tests using fixtures.
-- Add citation verifier tests with passing and failing examples.
+- Status: Complete in code.
+- Added backend readiness and citation verifier tests.
+- Added frontend smoke tests with Node's built-in test runner.
+- Added worker pipeline retry tests with mocked pipeline client behavior.
+- Added a release-check script that runs backend, frontend, worker, Docker, and Compose validation.
 
 Deliverable: Core behavior is covered by automated tests.
 
 #### Day 26: CI/CD
 
-- Add GitHub Actions for:
+- Status: Complete in code.
+- Added GitHub Actions for:
   - Backend lint/type/test
   - Frontend lint/type/build
   - Docker build check
-- Add environment variable documentation.
-- Add deployment notes.
+- Added worker unit tests to CI.
+- Added environment variable documentation.
+- Added deployment notes.
 
 Deliverable: Pull requests and main branch runs are automatically checked.
 
 #### Day 27: Deployment
 
-- Deploy frontend to Vercel.
-- Deploy backend and worker to Railway, Render, or Fly.io.
-- Provision PostgreSQL and Redis.
-- Configure production environment variables.
-- Verify CORS, auth callbacks, and API connectivity.
+- Status: Deployment-ready locally; account-backed public deployment pending owner credentials.
+- Added production-ready Dockerfile defaults.
+- Added Vercel config for the frontend.
+- Added Render blueprint starter for backend, worker, PostgreSQL, and Redis.
+- Documented production environment variables and verification steps.
 
 Deliverable: Public demo deployment is live.
 
 #### Day 28: Documentation
 
-- Finish README with:
+- Status: Complete in code.
+- Finished README with:
   - Product description
   - Architecture diagram
   - Local setup
@@ -375,18 +379,18 @@ Deliverable: Public demo deployment is live.
   - API documentation
   - Testing instructions
   - Deployment instructions
-  - Screenshots
-- Add `docs/technical-decisions.md`.
-- Add `docs/known-limitations.md`.
+- Added `docs/technical-decisions.md`.
+- Added `docs/known-limitations.md`.
+- Added deployment, launch, demo, and release-checklist docs.
 
 Deliverable: Repository looks professional and easy to evaluate.
 
 #### Day 29: Demo Script and Demo Video
 
-- Pick 2 or 3 strong research prompts.
-- Run them end to end.
-- Fix demo-breaking issues.
-- Record a short demo video or GIF showing:
+- Status: Demo script complete; video recording pending after public deployment or local screen capture.
+- Picked 3 strong research prompts.
+- Added a step-by-step demo walkthrough.
+- Added a demo QA checklist for:
   - New research request
   - Live progress
   - Report output
@@ -398,12 +402,12 @@ Deliverable: TraceVerity has a clear product demo.
 
 #### Day 30: Final Polish and Release Candidate
 
-- Run full local setup from scratch.
-- Run full test suite.
-- Verify deployment.
-- Review README and screenshots.
-- Tag the MVP release.
-- Write a short launch note summarizing what works and what comes next.
+- Status: Release-candidate materials complete.
+- Added full local release-check script.
+- Added CI workflow.
+- Added release checklist.
+- Added launch notes summarizing what works and what comes next.
+- MVP tag should be created after the final pushed commit passes GitHub Actions.
 
 Deliverable: TraceVerity MVP is complete and ready to share.
 

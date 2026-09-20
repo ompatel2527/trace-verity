@@ -5,6 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app.db.base import Base
+from app.models.citation import Citation
 from app.models.source import Source
 from app.schemas.report import ReportSectionUpdate
 from app.schemas.research_run import ResearchRunCreate
@@ -154,6 +155,54 @@ def test_citation_verifier_marks_evidence_backed_citations_verified() -> None:
     assert results
     assert all(result.status == "verified" for result in results)
     assert research_run.status == "verified"
+
+
+def test_citation_verifier_marks_missing_links_failed() -> None:
+    db = make_session()
+    research_run = make_research_run(db)
+    citation = Citation(
+        research_run_id=research_run.id,
+        claim_text="A citation without links should fail verification.",
+        citation_text="No durable source attached.",
+        status="draft",
+    )
+    db.add(citation)
+    db.commit()
+
+    results = CitationVerifierService(db).verify_for_run(research_run)
+
+    assert len(results) == 1
+    assert results[0].status == "failed"
+    assert "missing source and evidence" in (results[0].reason or "")
+
+
+def test_citation_verifier_warns_on_metadata_only_citations() -> None:
+    db = make_session()
+    research_run = make_research_run(db)
+    source = Source(
+        research_run_id=research_run.id,
+        url="https://example.com/source",
+        canonical_url="https://example.com/source",
+        title="Metadata source",
+        source_type="web",
+        snippet="Metadata-only citation source.",
+    )
+    db.add(source)
+    db.flush()
+    citation = Citation(
+        research_run_id=research_run.id,
+        source_id=source.id,
+        claim_text="Metadata-only citations should warn.",
+        citation_text="Metadata source. https://example.com/source",
+        status="metadata_only",
+    )
+    db.add(citation)
+    db.commit()
+
+    results = CitationVerifierService(db).verify_for_run(research_run)
+
+    assert len(results) == 1
+    assert results[0].status == "warning"
 
 
 def test_progress_timeline_reflects_completed_pipeline_steps() -> None:

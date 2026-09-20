@@ -4,14 +4,16 @@ TraceVerity is an AI research platform for structured, evidence-grounded researc
 
 ## Current Status
 
-Day 21-24 work is in place:
+MVP release-candidate work is in place:
 
 - Monorepo layout for frontend, backend, worker, docs, docker, scripts, and CI.
 - FastAPI backend with owner-scoped research runs, planning, source ingestion, evidence extraction, citation verification, PDF export, and pipeline controls.
 - Next.js research workspace with loading/empty/error states, live progress, editable report sections, source review, citation cards, and PDF export.
 - Worker package with retryable, idempotency-aware pipeline job helpers.
+- GitHub Actions CI for backend, frontend, worker, and Docker builds.
+- Deployment-ready Dockerfiles plus Vercel and Render configuration starters.
 - Docker Compose wiring for PostgreSQL, Redis, backend, worker, and frontend.
-- Architecture, API, and one-month roadmap documentation.
+- Architecture, API, deployment, demo, launch, limitations, and technical-decision documentation.
 
 ## Repository Layout
 
@@ -77,12 +79,10 @@ curl -N "http://localhost:8000/research-runs/<research_run_id>/events?user_email
 
 More endpoint details are in [docs/api.md](docs/api.md).
 
-Run the week-one backend checks:
+Run the full MVP release check:
 
 ```bash
-docker compose build backend
-docker compose run --rm --no-deps backend ruff check app tests
-docker compose run --rm --no-deps backend pytest -q
+./scripts/check_release.sh
 ```
 
 Seed a demo run after the database is up:
@@ -137,8 +137,23 @@ The one-month build plan is in [docs/TRACEVERITY_30_DAY_ROADMAP.md](docs/TRACEVE
 
 ## Architecture
 
-The initial system design is documented in [docs/architecture.md](docs/architecture.md).
+The system design is documented in [docs/architecture.md](docs/architecture.md).
+
+## Deployment And Demo
+
+- Deployment guide: [docs/deployment.md](docs/deployment.md)
+- Demo script: [docs/demo-script.md](docs/demo-script.md)
+- Release checklist: [docs/release-checklist.md](docs/release-checklist.md)
+- Technical decisions: [docs/technical-decisions.md](docs/technical-decisions.md)
+- Known limitations: [docs/known-limitations.md](docs/known-limitations.md)
+- Launch notes: [docs/launch-notes.md](docs/launch-notes.md)
 
 ## License
 
 MIT
+
+## Security
+
+Never commit `.env` or production credentials. Store deployed secrets in the
+hosting provider's secret manager and report vulnerabilities privately using
+the process in [SECURITY.md](SECURITY.md).
