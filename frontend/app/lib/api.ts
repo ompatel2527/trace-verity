@@ -32,11 +32,16 @@ export function listResearchRuns(): Promise<ResearchRun[]> {
   return request<ResearchRun[]>("/research-runs");
 }
 
-export function createResearchRun(topic: string, projectName: string): Promise<ResearchRun> {
+export async function createResearchRun(topic: string, projectName: string): Promise<ResearchRun> {
+  // The API caps keys at 120 characters. Truncating the input loses topic differences.
+  const input = new TextEncoder().encode(JSON.stringify([projectName, topic]));
+  const digest = await crypto.subtle.digest("SHA-256", input);
+  const key = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+
   return request<ResearchRun>("/research-runs", {
     method: "POST",
     body: JSON.stringify({
-      idempotency_key: `${projectName}:${topic}`.toLowerCase().slice(0, 120),
+      idempotency_key: key,
       topic,
       project_name: projectName,
     }),
