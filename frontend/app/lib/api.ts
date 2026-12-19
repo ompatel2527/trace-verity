@@ -1,3 +1,5 @@
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
 import type { ExportRecord, Report, ResearchRun, SourceReview, VerificationRun } from "./types";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
@@ -32,11 +34,11 @@ export function listResearchRuns(): Promise<ResearchRun[]> {
   return request<ResearchRun[]>("/research-runs");
 }
 
-export async function createResearchRun(topic: string, projectName: string): Promise<ResearchRun> {
+export function createResearchRun(topic: string, projectName: string): Promise<ResearchRun> {
   // The API caps keys at 120 characters. Truncating the input loses topic differences.
   const input = new TextEncoder().encode(JSON.stringify([projectName, topic]));
-  const digest = await crypto.subtle.digest("SHA-256", input);
-  const key = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  // Use the same SHA-256 key on HTTPS and HTTP development hosts without SubtleCrypto.
+  const key = bytesToHex(sha256(input));
 
   return request<ResearchRun>("/research-runs", {
     method: "POST",
