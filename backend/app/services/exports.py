@@ -1,5 +1,5 @@
+from collections.abc import Iterator
 from pathlib import Path
-from textwrap import wrap
 
 import fitz
 from sqlalchemy import select
@@ -12,6 +12,29 @@ from app.models.research_run import ResearchRun
 from app.models.source import Source
 from app.models.verification_result import VerificationResult
 from app.services.report_writer import ReportWriterService
+
+
+def _wrap_pdf_text(text: str, size: int, width: float) -> Iterator[str]:
+    """Keep words together when possible, splitting oversized URLs at glyph boundaries."""
+    current = ""
+    for word in text.split():
+        candidate = f"{current} {word}" if current else word
+        if fitz.get_text_length(candidate, fontsize=size) <= width:
+            current = candidate
+            continue
+        if current:
+            yield current
+        current = ""
+        used = 0.0
+        for char in word:
+            advance = fitz.get_text_length(char, fontsize=size)
+            if used + advance > width:
+                yield current
+                current = ""
+                used = 0.0
+            current += char
+            used += advance
+    yield current
 
 
 class ExportService:
@@ -64,9 +87,9 @@ class ExportService:
         page = document.new_page()
         y = 54
         margin = 54
-        width = 92
+        width = page.rect.width - 2 * margin
 
-        def line(text: str = "", size: int = 10, gap: int = 14) -> None:
+        def draw_line(text: str = "", size: int = 10, gap: int = 14) -> None:
             nonlocal page, y
             if y > 760:
                 page = document.new_page()
@@ -74,13 +97,16 @@ class ExportService:
             page.insert_text((margin, y), text, fontsize=size, fontname="helv", color=(0.08, 0.12, 0.11))
             y += gap
 
-        def block(text: str, size: int = 10, gap: int = 13, max_width: int = width) -> None:
-            for wrapped in wrap(text.replace("\n", " "), width=max_width) or [""]:
-                line(wrapped, size=size, gap=gap)
-            line("", gap=6)
+        def line(text: str, size: int = 10, gap: int = 14) -> None:
+            for wrapped in _wrap_pdf_text(text, size, width):
+                draw_line(wrapped, size=size, gap=gap)
+
+        def block(text: str, size: int = 10, gap: int = 13) -> None:
+            line(text, size=size, gap=gap)
+            draw_line("", gap=6)
 
         line("TraceVerity Research Report", size=18, gap=24)
-        block(research_run.topic, size=12, gap=16, max_width=76)
+        block(research_run.topic, size=12, gap=16)
         if research_run.plan is not None:
             line("Research Plan", size=14, gap=18)
             block(research_run.plan.objective)
