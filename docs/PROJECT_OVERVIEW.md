@@ -8,17 +8,18 @@ written against the code as it exists on the `main` branch (MVP release candidat
 
 ## 1. What TraceVerity Is
 
-**TraceVerity is an AI research workspace where every claim in a generated report
-can be traced back to the exact passage of the source it came from.**
+TraceVerity is a research prototype that links report citations to stored evidence
+when available. Some citations contain only source metadata. The default search
+provider generates example URLs, so treat reports as demonstrations.
 
 You type a research question (for example, *"How should AI research assistants
 verify citations before publishing generated reports?"*). TraceVerity then:
 
 1. Builds a structured research plan.
-2. Finds candidate sources.
-3. Downloads and parses those sources (HTML pages and PDFs).
+2. Generates candidate source URLs.
+3. Attempts to download and parse those sources (HTML pages and PDFs).
 4. Splits the text into chunks and extracts evidence sentences.
-5. Writes a report whose citations point at specific evidence records.
+5. Writes a report with evidence or metadata citations.
 6. Checks every citation's links and labels it `verified`, `warning`, or `failed`.
 7. Lets you edit the report in the browser and export it as a PDF.
 
@@ -33,8 +34,7 @@ database records:
 report section → citation → evidence → source chunk (with character offsets / page) → source (URL)
 ```
 
-So a reader can always ask *"where exactly did this come from?"* and get a concrete
-answer.
+Readers can follow evidence links when present and flag citations that lack a passage.
 
 ---
 
@@ -201,8 +201,8 @@ queued → running → planned → searched → parsed → evidence_extracted �
                                                                     ↘ cancelled
 ```
 
-Each pipeline step sets the run's status when it finishes, so the status always tells
-you the last step that completed.
+A failure or cancellation can interrupt the sequence at multiple stages. A run marked
+`verified` has finished checking citations. Individual citations can still fail.
 
 ### Citation status lifecycle
 
@@ -306,8 +306,8 @@ For each citation, records a status and a human-readable reason:
 
 Status → `verified`.
 
-**Important boundary:** this verifies **linkage integrity** — that a citation points at
-real stored text from the source it names. It does **not** judge whether the evidence
+**Important boundary:** this checks for source and chunk links and compares
+citation text with stored evidence. It does not recheck the original passage. It does **not** judge whether the evidence
 semantically supports the claim, or whether the claim is true. That is a deliberate
 MVP boundary (see `docs/technical-decisions.md`).
 
@@ -317,7 +317,7 @@ MVP boundary (see `docs/technical-decisions.md`).
   backoff. `ValueError` (bad input, e.g. "no plan yet") is raised immediately rather
   than retried.
 - **Cancellation:** between steps, the run is re-read from the database; if its status
-  is `cancelled` (via `POST /cancel`), the pipeline stops cleanly.
+  is `cancelled` (via `POST /research-runs/{id}/cancel`), the pipeline stops cleanly.
 - **Failure handling:** any unrecovered error marks the run `failed` with a
   `completed_at` timestamp.
 - **Re-run safety:** runs already `verified` or `cancelled` are returned unchanged.
@@ -326,7 +326,8 @@ MVP boundary (see `docs/technical-decisions.md`).
 
 ## 7. API Reference
 
-All routes are under `/research-runs` and are scoped to the current user.
+Run routes accept both `/research-runs` and `/api/v1/research-runs` and use the
+supplied demo identity. The separate `/health` endpoint requires no identity.
 
 | Method | Path | Purpose |
 |--------|------|---------|
@@ -362,7 +363,7 @@ More detail and example requests: [`docs/api.md`](api.md).
   falling back to `DEMO_USER_EMAIL`.
 - Users are created on first sight (`get_or_create_by_email`).
 - Projects carry an `owner_id`; every run lookup joins through the project and filters
-  by owner, so users only see their own work.
+  by owner. Anyone who supplies another user's identity can impersonate them.
 - This is a **development/demo auth model** — the header is trusted as-is.
 
 ### Idempotency (`services/research_runs.py`)
@@ -382,7 +383,7 @@ on pipeline calls.
 
 ### Report editing
 
-`PATCH /report-sections/{id}` updates a section's title/content and marks it `edited`.
+`PATCH /research-runs/{id}/report-sections/{section_id}` updates a section's title/content and marks it `edited`.
 The run detail page renders sections as editable fields.
 
 ### PDF export (`services/exports.py`)
@@ -414,7 +415,8 @@ status; the download endpoint serves it.
 
 ## 9. Configuration
 
-All settings come from `.env` (template: `.env.example`) via `app/config.py`.
+Backend settings come from environment variables or `.env` via `app/config.py`.
+The frontend reads `NEXT_PUBLIC_*` variables separately. See `.env.example`.
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
@@ -442,22 +444,17 @@ All settings come from `.env` (template: `.env.example`) via `app/config.py`.
 Prerequisite: **Docker Desktop must be running**.
 
 ```bash
-cp .env.example .env          # only if .env doesn't exist yet
+cp -n .env.example .env          # only if .env doesn't exist yet
 docker compose up --build
 ```
 
 Then open `http://localhost:3000`. Health check: `http://localhost:8000/health`.
 
 **Database setup:** the backend calls `Base.metadata.create_all()` on startup, so a
-fresh database gets its tables automatically. If you have an **older database volume**
-created before the second migration, apply it without losing data:
-
-```bash
-docker compose exec backend alembic stamp 20260805_0001
-docker compose exec backend alembic upgrade head
-```
-
-Or wipe and recreate the local database: `docker compose down -v && docker compose up`.
+fresh database gets its tables automatically. For an existing database, back it up and
+compare its schema with the Alembic revisions before applying migrations.
+Check the recorded revision with `docker compose exec backend alembic current`.
+Stamping a revision changes the recorded version without applying schema changes.
 
 **Port 3000 already in use?** Another dev server (e.g. a different Next.js app) is
 holding it — stop that server, or remap the frontend port.
@@ -478,7 +475,7 @@ Demo walkthrough: [`docs/demo-script.md`](demo-script.md).
 - **Worker** (`worker/tests/test_jobs.py`): retry and job behavior.
 - **Frontend** (`frontend/tests/smoke.test.mjs`): smoke test plus `next build`.
 - **CI** (`.github/workflows/ci.yml`): runs all of the above plus Docker image builds
-  on every push.
+  on pull requests and pushes to `main`.
 
 ---
 
@@ -498,8 +495,8 @@ Demo walkthrough: [`docs/demo-script.md`](demo-script.md).
 |----------|-----|
 | **Monorepo** | One place for frontend, backend, worker, docs, and CI while the MVP moves fast |
 | **Sequential, step-per-table pipeline** | Every step's output is persisted, so failures are easy to inspect, steps can be re-run individually, and each is testable in isolation. Distributed orchestration (LangGraph, multi-agent) is deferred until the steps are reliable. |
-| **Structured outputs + template fallback for planning** | The plan always parses into a known shape, and the pipeline never dies just because the LLM call failed |
-| **Overlapping, offset-tracked chunks** | Facts spanning a boundary aren't cut in half; citations can point at an exact location (and page for PDFs) |
+| **Structured outputs + template fallback for planning** | A template plan lets the pipeline continue if the model call fails |
+| **Overlapping, offset-tracked chunks** | Overlap reduces the risk of splitting a passage across chunks; citations can point at an exact location (and page for PDFs) |
 | **Pluggable `SearchProvider`** | Swap the stub for a real search API without touching the pipeline |
 | **PostgreSQL with foreign keys** | The product's promise is unbroken links from claim to source; relational constraints enforce that. pgvector can be added later for semantic retrieval. |
 | **PyMuPDF for parsing and export** | One dependency for both PDF jobs |
